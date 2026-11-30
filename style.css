@@ -297,3 +297,9 @@ a { text-decoration: none; color: inherit; }
 .input-file-hidden {
   display: none;
 }
+/* Кнопка «Заказать проект» в шапке — фирменный оранжевый */
+.btn-header {
+  background: #C4622D;
+  color: #FFFFFF;
+}
+.btn-header:hover { background: #A85122; }
