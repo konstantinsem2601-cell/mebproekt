@@ -40,9 +40,21 @@ function makeSalt() {
 }
 
 // ===== Мобильное меню =====
-$('#burger').addEventListener('click', () => $('#mobile-menu').classList.toggle('open'));
+const burger = $('#burger');
+const mobileMenu = $('#mobile-menu');
+
+burger.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+
+// Закрытие меню по клику/тапу вне меню и вне бургера
+document.addEventListener('click', (e) => {
+  if (!mobileMenu.classList.contains('open')) return;
+  if (e.target.closest('#mobile-menu') || e.target.closest('#burger')) return;
+  mobileMenu.classList.remove('open');
+});
+
+// Клик по любому пункту меню тоже закрывает его
 document.querySelectorAll('#mobile-menu a').forEach(a =>
-  a.addEventListener('click', () => $('#mobile-menu').classList.remove('open')));
+  a.addEventListener('click', () => mobileMenu.classList.remove('open')));
 
 // ===== Модальное окно =====
 const overlay = $('#auth-overlay');
