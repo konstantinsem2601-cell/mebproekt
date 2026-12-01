@@ -194,10 +194,40 @@ function currentUser() {
   const email = localStorage.getItem(SESSION_KEY);
   return email ? readList(USERS_KEY).find(u => u.email === email) || null : null;
 }
+
 function updateAuthUI() {
   const user = currentUser();
   const desktop = $('#link-login');
   const mobile = $('#mobile-login');
+
+  // Ссылка «Личный кабинет» — только для вошедшего исполнителя
+  let cabLink = document.getElementById('link-cabinet');
+  if (user && user.role === 'executor') {
+    if (!cabLink) {
+      cabLink = document.createElement('a');
+      cabLink.href = 'cabinet.html';
+      cabLink.className = 'link-login';
+      cabLink.id = 'link-cabinet';
+      cabLink.textContent = 'Личный кабинет';
+      desktop.parentNode.insertBefore(cabLink, desktop);
+    }
+  } else if (cabLink) {
+    cabLink.remove();
+  }
+
+  // Пункт «Личный кабинет» в мобильном меню
+  let mobCab = document.getElementById('mobile-cabinet');
+  if (user && user.role === 'executor') {
+    if (!mobCab) {
+      mobCab = document.createElement('a');
+      mobCab.href = 'cabinet.html';
+      mobCab.id = 'mobile-cabinet';
+      mobCab.textContent = 'Личный кабинет';
+      mobile.parentNode.insertBefore(mobCab, mobile);
+    }
+  } else if (mobCab) {
+    mobCab.remove();
+  }
 
   if (user) {
     if (!desktop.classList.contains('user-chip')) {
