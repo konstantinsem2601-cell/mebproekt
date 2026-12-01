@@ -57,6 +57,9 @@ function init() {
 
   if (!user) { location.replace('index.html'); return; }
 
+  // Плашка с именем и выходом — видна любому вошедшему
+  fillHeaderChip(user);
+
   if (user.role !== 'executor') {
     $('#guard').hidden = false;
     return;
@@ -66,6 +69,13 @@ function init() {
   fillProfile(user);
   renderFeed(user);
   renderMine(user);
+}
+
+// Заполняет кнопку выхода в шапке: «Имя · выйти»
+function fillHeaderChip(user) {
+  const chip = $('#user-chip');
+  chip.hidden = false;
+  chip.textContent = user.name + ' · выйти';
 }
 
 function fillProfile(user) {
@@ -150,7 +160,7 @@ function releaseJob(id, user) {
   renderMine(user);
 }
 
-// ===== Выход =====
+// ===== Выход из кабинета =====
 $('#user-chip').addEventListener('click', () => {
   clearSession();
   location.replace('index.html');
