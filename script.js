@@ -9,6 +9,12 @@ const ORDERS_KEY = 'mebproekt_orders';
 const readList = (key) => { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } };
 const writeList = (key, list) => localStorage.setItem(key, JSON.stringify(list));
 
+// Сессия хранится в localStorage, а не sessionStorage:
+// при открытии файлов с диска (file://) sessionStorage не передаётся
+// между страницами, и кабинет не мог увидеть, что пользователь вошёл.
+function setSession(email) { localStorage.setItem(SESSION_KEY, email); }
+function clearSession() { localStorage.removeItem(SESSION_KEY); }
+
 function toast(text) {
   const t = $('#toast');
   t.textContent = text;
@@ -132,7 +138,7 @@ $('#form-register').addEventListener('submit', async (e) => {
   users.push(user);
   writeList(USERS_KEY, users);
 
-  sessionStorage.setItem(SESSION_KEY, email);
+  setSession(email);
   e.target.reset();
   $('#rg-city-field').hidden = true;
   closeAuth();
@@ -170,7 +176,7 @@ $('#form-login').addEventListener('submit', async (e) => {
     err.textContent = 'Неверный пароль.';
     return;
   }
-  sessionStorage.setItem(SESSION_KEY, email);
+  setSession(email);
   e.target.reset();
   closeAuth();
   updateAuthUI();
@@ -185,7 +191,7 @@ $('#form-login').addEventListener('submit', async (e) => {
 
 // ===== Отображение состояния в шапке =====
 function currentUser() {
-  const email = sessionStorage.getItem(SESSION_KEY);
+  const email = localStorage.getItem(SESSION_KEY);
   return email ? readList(USERS_KEY).find(u => u.email === email) || null : null;
 }
 function updateAuthUI() {
@@ -201,7 +207,7 @@ function updateAuthUI() {
       chip.title = 'Нажмите, чтобы выйти';
       chip.textContent = user.name + ' · выйти';
       chip.addEventListener('click', () => {
-        sessionStorage.removeItem(SESSION_KEY);
+        clearSession();
         updateAuthUI();
         toast('Вы вышли из аккаунта.');
       });
@@ -213,7 +219,7 @@ function updateAuthUI() {
     mobile.removeAttribute('data-auth');
     mobile.onclick = (e) => {
       e.preventDefault();
-      sessionStorage.removeItem(SESSION_KEY);
+      clearSession();
       updateAuthUI();
       toast('Вы вышли из аккаунта.');
     };
