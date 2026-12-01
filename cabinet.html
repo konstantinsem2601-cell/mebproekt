@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Личный кабинет исполнителя — МебПроект</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="auth.css">
+<style>
+/* ===== СТИЛИ ЛИЧНОГО КАБИНЕТА ===== */
+.cab-wrap { padding: 40px 20px 64px; }
+.cab-head { margin-bottom: 28px; }
+.cab-head h1 { font-size: 30px; margin-bottom: 6px; }
+.cab-sub { color: #5A6572; font-size: 15px; margin: 0; }
+
+.guard {
+  text-align: center; padding: 60px 20px;
+}
+.guard h2 { font-size: 26px; }
+.guard p { color: #5A6572; max-width: 480px; margin: 0 auto 24px; }
+
+.profile-card {
+  background: #FFFFFF; border: 1px solid #E1E6EB; border-radius: 12px;
+  padding: 24px; margin-bottom: 36px;
+}
+.profile-top {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: #C4622D; color: #FFFFFF;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 800; flex-shrink: 0;
+}
+.profile-top .pname { font-size: 20px; font-weight: 800; }
+.badge {
+  display: inline-block; font-size: 12px; font-weight: 600;
+  border-radius: 20px; padding: 5px 12px; margin-left: auto;
+}
+.badge-wait { background: #FDF0EC; color: #B4441E; border: 1px solid #F3C9B8; }
+.badge-ok { background: #EDF7EF; color: #2C6E3F; border: 1px solid #BFE3C8; }
+.profile-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+}
+.profile-grid .cell { background: #F4F6F8; border-radius: 8px; padding: 12px 14px; }
+.profile-grid .lbl { font-size: 12px; color: #8B98A5; margin-bottom: 4px; }
+.profile-grid .val { font-size: 14px; font-weight: 600; word-break: break-all; }
+
+.stats-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 44px;
+}
+.stat-box { background: #1F2A36; border-radius: 12px; padding: 20px; color: #FFFFFF; }
+.stat-box .num { font-size: 26px; font-weight: 800; color: #C4622D; }
+.stat-box .lbl { font-size: 13px; color: #C7CFD8; margin-top: 4px; }
+
+.cab-section-title { font-size: 24px; margin: 36px 0 20px; }
+.cab-section-title:first-of-type { margin-top: 0; }
+
+.jobs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.job-card {
+  background: #FFFFFF; border: 1px solid #E1E6EB; border-radius: 12px;
+  padding: 20px; display: flex; flex-direction: column;
+}
+.job-tag {
+  display: inline-block; font-size: 12px; font-weight: 600; color: #C4622D;
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;
+}
+.job-card h3 { font-size: 18px; margin-bottom: 8px; }
+.job-card .desc { color: #5A6572; font-size: 14px; flex: 1; margin: 0 0 12px; }
+.job-meta { font-size: 13px; color: #8B98A5; margin-bottom: 10px; }
+.job-price { font-size: 20px; font-weight: 800; margin-bottom: 14px; }
+.job-card .btn { width: 100%; padding: 12px; }
+.job-status {
+  display: inline-block; font-size: 12px; font-weight: 700;
+  background: #EDF7EF; color: #2C6E3F; border-radius: 6px;
+  padding: 4px 10px; margin-bottom: 12px; align-self: flex-start;
+}
+.empty-note {
+  color: #8B98A5; font-size: 14px; background: #F4F6F8;
+  border-radius: 8px; padding: 20px; text-align: center;
+}
+
+@media (max-width: 680px) {
+  .profile-grid { grid-template-columns: 1fr 1fr; }
+  .stats-row { grid-template-columns: 1fr; }
+  .jobs-grid { grid-template-columns: 1fr; }
+  .badge { margin-left: 0; width: 100%; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">
+      <div class="logo-icon"><span class="ic-m">М</span><span class="ic-p">П</span></div>
+      <div class="logo-text"><span class="lt-dark">Меб</span><span class="lt-accent">Проект</span></div>
+    </a>
+    <div class="header-actions">
+      <a href="index.html" class="link-login">На главную</a>
+      <button class="user-chip" id="user-chip" hidden title="Нажмите, чтобы выйти"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container cab-wrap">
+
+    <!-- Экран для тех, кто не исполнитель -->
+    <div class="guard" id="guard" hidden>
+      <h2>Личный кабинет доступен только исполнителям</h2>
+      <p>Вы вошли как заказчик. Кабинет с лентой заказов открывается для аккаунтов с ролью «исполнитель».</p>
+      <a class="btn btn-primary" href="index.html">На главную</a>
+    </div>
+
+    <!-- Кабинет исполнителя -->
+    <section id="cabinet" hidden>
+      <div class="cab-head">
+        <h1>Личный кабинет</h1>
+        <p class="cab-sub">Здравствуйте, <b id="hello-name"></b>! Выберите проект в ленте и берите в работу.</p>
+      </div>
+
+      <div class="profile-card">
+        <div class="profile-top">
+          <div class="avatar" id="avatar"></div>
+          <div>
+            <div class="pname" id="p-name"></div>
+            <div style="font-size:13px;color:#8B98A5;">Исполнитель · мебельное производство</div>
+          </div>
+          <span class="badge badge-wait" id="p-badge">Модерация: ожидает проверки</span>
+        </div>
+        <div class="profile-grid">
+          <div class="cell"><div class="lbl">Email</div><div class="val" id="p-email"></div></div>
+          <div class="cell"><div class="lbl">Телефон</div><div class="val" id="p-phone"></div></div>
+          <div class="cell"><div class="lbl">Город</div><div class="val" id="p-city"></div></div>
+          <div class="cell"><div class="lbl">Дата регистрации</div><div class="val" id="p-date"></div></div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box"><div class="num" id="stat-feed">0</div><div class="lbl">доступных проектов</div></div>
+        <div class="stat-box"><div class="num" id="stat-mine">0</div><div class="lbl">проектов в работе</div></div>
+        <div class="stat-box"><div class="num" id="stat-sum">0 ₽</div><div class="lbl">сумма взятых заказов</div></div>
+      </div>
+
+      <h2 class="cab-section-title">Лента доступных проектов</h2>
+      <div class="jobs-grid" id="jobs-feed"></div>
+
+      <h2 class="cab-section-title">Мои заказы</h2>
+      <div class="jobs-grid" id="jobs-mine"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">© 2026 МебПроект. Все права защищены.</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="cabinet.js" defer></script>
+</body>
+</html>
