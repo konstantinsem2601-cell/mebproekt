@@ -137,9 +137,13 @@ $('#form-register').addEventListener('submit', async (e) => {
   $('#rg-city-field').hidden = true;
   closeAuth();
   updateAuthUI();
-  toast(role === 'executor'
-    ? 'Регистрация исполнителя завершена. Модерация обычно занимает 1–2 дня.'
-    : 'Добро пожаловать, ' + name + '!');
+
+  // Исполнитель сразу попадает в личный кабинет
+  if (role === 'executor') {
+    window.location.href = 'cabinet.html';
+    return;
+  }
+  toast('Добро пожаловать, ' + name + '!');
 });
 
 // ===== Вход =====
@@ -170,6 +174,12 @@ $('#form-login').addEventListener('submit', async (e) => {
   e.target.reset();
   closeAuth();
   updateAuthUI();
+
+  // Исполнитель сразу попадает в личный кабинет
+  if (user.role === 'executor') {
+    window.location.href = 'cabinet.html';
+    return;
+  }
   toast('Вы вошли как ' + user.name);
 });
 
