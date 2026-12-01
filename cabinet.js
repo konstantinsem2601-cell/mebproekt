@@ -9,6 +9,11 @@ const JOBS_KEY = 'mebproekt_jobs';
 const readList = (key) => { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } };
 const writeList = (key, list) => localStorage.setItem(key, JSON.stringify(list));
 
+// Сессия — в localStorage: на file:// sessionStorage не передаётся
+// между страницами, из-за чего кабинет возвращал на главную.
+function setSession(email) { localStorage.setItem(SESSION_KEY, email); }
+function clearSession() { localStorage.removeItem(SESSION_KEY); }
+
 function toast(text) {
   const t = $('#toast');
   t.textContent = text;
@@ -40,7 +45,7 @@ function ensureJobs() {
 }
 
 function currentUser() {
-  const email = sessionStorage.getItem(SESSION_KEY);
+  const email = localStorage.getItem(SESSION_KEY);
   return email ? readList(USERS_KEY).find(u => u.email === email) || null : null;
 }
 function takenKey(email) { return 'mebproekt_taken_' + email; }
@@ -147,7 +152,7 @@ function releaseJob(id, user) {
 
 // ===== Выход =====
 $('#user-chip').addEventListener('click', () => {
-  sessionStorage.removeItem(SESSION_KEY);
+  clearSession();
   location.replace('index.html');
 });
 
